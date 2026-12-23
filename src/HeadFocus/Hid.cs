@@ -60,6 +60,7 @@ internal static class Hid
     [DllImport("hid.dll", SetLastError = true)] public static extern byte HidD_GetFeature(SafeFileHandle device, byte[] report, int length);
     [DllImport("hid.dll", SetLastError = true)] public static extern byte HidD_SetFeature(SafeFileHandle device, byte[] report, int length);
     [DllImport("hid.dll")] public static extern byte HidD_GetProductString(SafeFileHandle device, byte[] buffer, int length);
+    [DllImport("hid.dll")] public static extern byte HidD_GetSerialNumberString(SafeFileHandle device, byte[] buffer, int length);
     [DllImport("hid.dll")] public static extern int HidP_GetCaps(nint preparsed, out Caps caps);
     [DllImport("hid.dll")] public static extern int HidP_GetValueCaps(ReportType type, [Out] ValueCaps[] caps, ref ushort length, nint preparsed);
     [DllImport("hid.dll")] public static extern int HidP_GetButtonCaps(ReportType type, [Out] ButtonCaps[] caps, ref ushort length, nint preparsed);

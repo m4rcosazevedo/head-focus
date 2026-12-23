@@ -9,21 +9,29 @@ namespace HeadFocus;
 internal sealed class TrayApp : ApplicationContext
 {
     private const string RecenterKeys = "Ctrl+Alt+Home", PauseKeys = "Ctrl+Alt+End";
+    private static readonly string ChoiceFile = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HeadFocus", "device.json");
 
     private readonly SynchronizationContext _ui;
     private readonly CancellationTokenSource _stop = new();
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly Desktop _desktop = new();
     private readonly NotifyIcon _tray = new() { Visible = true };
-    private readonly ToolStripMenuItem _statusItem = new() { Enabled = false }, _pauseItem = new(), _repairItem = new() { Visible = false };
+    private readonly ToolStripMenuItem _statusItem = new() { Enabled = false }, _pauseItem = new(), _repairItem = new() { Visible = false }, _devicesItem = new("Dispositivo");
     private readonly Dictionary<Color, Icon> _icons = [];
     private readonly HotKeys _hotKeys;
     private readonly Task _reading;
+
+    // Lidos também pela thread de leitura.
+    private volatile Headset? _choice = Headset.Load(ChoiceFile); // null = automático
+    private volatile CancellationTokenSource _reopen = new();
 
     private Calibration? _calibration; // refeita a cada início, nunca salva
     private ZoneTracker? _zones;
     private FocusRules _rules = new();
     private CalibrationForm? _form;
+    private HelpForm? _help;
+    private string _headset = "";
     private HeadSample? _last;
     private Quaternion? _center;
     private bool _paused, _calibrationOffered;
@@ -37,8 +45,10 @@ internal sealed class TrayApp : ApplicationContext
         var menu = new ContextMenuStrip();
         menu.Items.AddRange([_statusItem, new ToolStripSeparator(),
             new ToolStripMenuItem("Recentralizar", null, (_, _) => Recenter()) { ShortcutKeyDisplayString = RecenterKeys },
-            _pauseItem, new ToolStripMenuItem("Calibrar...", null, (_, _) => Calibrate()), _repairItem,
-            new ToolStripSeparator(), new ToolStripMenuItem("Sair", null, async (_, _) => await QuitAsync())]);
+            _pauseItem, new ToolStripMenuItem("Calibrar...", null, (_, _) => Calibrate()), _devicesItem, _repairItem,
+            new ToolStripSeparator(), new ToolStripMenuItem("Ajuda", null, (_, _) => ShowHelp()), new ToolStripMenuItem("Sair", null, async (_, _) => await QuitAsync())]);
+        menu.Opening += async (_, _) => ShowDevices(await Task.Run(Headset.Connected));
+        ShowDevices([]);
         _tray.ContextMenuStrip = menu;
         _pauseItem.ShortcutKeyDisplayString = PauseKeys;
 
@@ -54,27 +64,28 @@ internal sealed class TrayApp : ApplicationContext
         while (!_stop.IsCancellationRequested)
         {
             string? broken = null;
+            // Nesta ordem: se a escolha mudar no meio, o token já cancelado refaz a volta.
+            var reopen = _reopen.Token;
+            var choice = _choice;
+            using var cancel = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token, reopen);
             try
             {
                 var trackers = AndroidHeadTracker.Find();
-                // shortcut: usa o primeiro fone; oferecer escolha se alguém ligar dois ao mesmo tempo.
-                foreach (var extra in trackers.Skip(1)) extra.Dispose();
-                if (trackers.Count > 0)
+                using var tracker = trackers.Find(t => choice is null || t.Id == choice.Id);
+                foreach (var other in trackers.Where(t => t != tracker)) other.Dispose();
+                if (tracker is not null)
                 {
-                    using var tracker = trackers[0];
-                    using var silence = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
+                    using var silence = CancellationTokenSource.CreateLinkedTokenSource(cancel.Token);
                     silence.CancelAfter(TimeSpan.FromSeconds(10));
                     await foreach (var sample in tracker.ReadAsync(silence.Token))
                     {
                         silence.CancelAfter(TimeSpan.FromSeconds(3)); // fone calado: reabre
-                        _ui.Post(_ => OnSample(sample), null);
+                        _ui.Post(_ => OnSample(sample, tracker.Name), null);
                     }
                 }
                 else
                 {
-                    const uint audio = 0x04; // classe Bluetooth: nunca oferecer reparo de mouse ou teclado
-                    broken = BluetoothRepair.ConnectedDevices()
-                        .Where(d => ((d.ClassOfDevice >> 8) & 0x1F) == audio).Select(d => d.Name).FirstOrDefault();
+                    broken = Headset.ConnectedAudio().Find(h => choice is null || h.Id == choice.Id)?.Name;
                 }
             }
             catch (Exception e)
@@ -84,12 +95,52 @@ internal sealed class TrayApp : ApplicationContext
             }
             if (_stop.IsCancellationRequested) return;
             _ui.Post(_ => OnDisconnected(broken), null);
-            try { await Task.Delay(TimeSpan.FromSeconds(4), _stop.Token); }
-            catch (OperationCanceledException) { return; }
+            try { await Task.Delay(TimeSpan.FromSeconds(4), cancel.Token); }
+            catch (OperationCanceledException) { } // encerrando ou trocando de fone: o laço decide
         }
     }
 
-    private void OnSample(HeadSample sample)
+    private void ShowDevices(List<(Headset Headset, bool HasSensor)> connected)
+    {
+        var items = _devicesItem.DropDownItems;
+        items.Clear();
+        items.Add(new ToolStripMenuItem("Automático (primeiro fone com sensor)", null, (_, _) => Choose(null)) { Checked = _choice is null });
+        items.Add(new ToolStripSeparator());
+        foreach (var (headset, hasSensor) in connected)
+            items.Add(new ToolStripMenuItem(headset.Label + (hasSensor ? "" : " (sem sensor disponível)"), null, (_, _) => Choose(headset))
+            { Enabled = hasSensor, Checked = headset.Id == _choice?.Id });
+        if (_choice is { } choice && connected.All(c => c.Headset.Id != choice.Id))
+            items.Add(new ToolStripMenuItem($"{choice.Label} (desconectado)") { Enabled = false, Checked = true });
+        if (items.Count == 2) items.Add(new ToolStripMenuItem("Nenhum fone conectado") { Enabled = false });
+    }
+
+    private void Choose(Headset? headset)
+    {
+        if (_choice?.Id == headset?.Id) return;
+        _choice = headset;
+        var previous = _reopen;
+        _reopen = new CancellationTokenSource();
+        previous.Cancel();
+        try { Headset.Save(ChoiceFile, headset); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Notify($"A escolha vale agora, mas não pôde ser salva: {e.Message}");
+        }
+        Refresh();
+    }
+
+    private void ShowHelp()
+    {
+        if (_help is null)
+        {
+            _help = new HelpForm();
+            _help.FormClosed += (_, _) => _help = null;
+            _help.Show();
+        }
+        _help.Activate();
+    }
+
+    private void OnSample(HeadSample sample, string headset)
     {
         var isNew = _last is null;
         var moved = _last is { } last && last.ReferenceId != sample.ReferenceId;
@@ -98,6 +149,7 @@ internal sealed class TrayApp : ApplicationContext
         {
             _center = null;
             _brokenHeadset = null;
+            _headset = Headset.Shorten(headset);
             _form?.Restart();
             Refresh();
             if (_calibration is not null && _form is null) Notify($"Olhe para o centro da tela e aperte {RecenterKeys}.");
@@ -202,6 +254,7 @@ internal sealed class TrayApp : ApplicationContext
         _stop.Cancel();
         await _reading; // espera o sensor do fone ser desligado
         _form?.Close();
+        _help?.Close();
         _hotKeys.DestroyHandle();
         _tray.Dispose();
         ExitThread();
@@ -212,18 +265,18 @@ internal sealed class TrayApp : ApplicationContext
         var (text, color) = this switch
         {
             { _brokenHeadset: not null } => ("Fone sem o sensor de cabeça", Color.Firebrick),
-            { _last: null } => ("Procurando o fone", Color.Gray),
+            { _last: null } => (_choice is { } choice ? $"Procurando {Headset.Shorten(choice.Name)}" : "Procurando o fone", Color.Gray),
             { _paused: true } => ("Pausado", Color.Gray),
             { _calibration: null } => ("Falta calibrar", Color.Goldenrod),
             { _center: null } => ("Aguardando recentralizar", Color.Goldenrod),
-            _ => ("Ativo", Color.SeaGreen),
+            _ => ($"Ativo com {_headset}", Color.SeaGreen),
         };
-        _statusItem.Text = text;
+        _statusItem.Text = text.Replace("&", "&&");
         _tray.Text = $"HeadFocus: {text}";
         _tray.Icon = _icons.TryGetValue(color, out var icon) ? icon : _icons[color] = Draw(color);
         _pauseItem.Text = _paused ? "Retomar" : "Pausar";
         _repairItem.Visible = _brokenHeadset is not null;
-        _repairItem.Text = $"Reparar o sensor de {_brokenHeadset} (administrador)...";
+        _repairItem.Text = $"Reparar o sensor de {Headset.Shorten(_brokenHeadset ?? "").Replace("&", "&&")} (administrador)...";
     }
 
     private void Notify(string message) => _tray.ShowBalloonTip(5000, "HeadFocus", message, ToolTipIcon.Info);

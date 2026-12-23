@@ -24,4 +24,4 @@ C#/.NET 10, WinForms (já vem no .NET) para a bandeja e a calibração, sem depe
 
 ## Constituição
 
-Sem violações: regras de foco não conhecem o fone, lógica pura testada, uso normal sem administrador, nada gravado em disco.
+Sem violações: regras de foco não conhecem o fone, lógica pura testada, uso normal sem administrador, só o fone escolhido é gravado em disco.

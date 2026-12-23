@@ -9,3 +9,6 @@
 - [x] T007 Ativação de janelas verificada no Windows
 - [x] T008 README e publicação
 - [ ] T009 Validação com o fone na cabeça (SC-001 a SC-004), pelo usuário
+- [x] T010 Seleção de dispositivo (FR-012), com testes
+- [x] T011 Ajuda e créditos (FR-013)
+- [x] T012 Instalador (FR-014), testado sem administrador

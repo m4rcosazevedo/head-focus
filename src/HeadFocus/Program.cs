@@ -41,13 +41,15 @@ static int RunTray()
 
 static int Help()
 {
-    Console.WriteLine("""
+    Console.WriteLine($"""
         HeadFocus: foco de janelas pela posição da cabeça
 
           (sem nada)      abre na bandeja do Windows
           list            mostra os fones com sensor e o que cada um oferece
           watch           mostra os ângulos ao vivo (C = recentralizar, Ctrl+C = sair)
           repair "NOME"   recria o sensor do fone no Windows (exige administrador)
+
+        Criado por {HelpForm.Author}: {HelpForm.GitHub}
         """);
     return 1;
 }

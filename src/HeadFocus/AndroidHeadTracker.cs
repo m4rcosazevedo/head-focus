@@ -27,6 +27,7 @@ public sealed class AndroidHeadTracker : IHeadSource, IDisposable
     private readonly Hid.ValueCaps[] _inputs, _features;
     private readonly Hid.ButtonCaps[] _selectors;
 
+    public string Id { get; }
     public string Name { get; }
 
     public IReadOnlyList<string> Sensors =>
@@ -44,10 +45,18 @@ public sealed class AndroidHeadTracker : IHeadSource, IDisposable
         _inputs = Hid.GetValueCaps(Hid.ReportType.Input, preparsed, caps.NumberInputValueCaps);
         _features = Hid.GetValueCaps(Hid.ReportType.Feature, preparsed, caps.NumberFeatureValueCaps);
         _selectors = Hid.GetButtonCaps(Hid.ReportType.Feature, preparsed, caps.NumberFeatureButtonCaps);
-        var name = new byte[256];
-        var product = Hid.HidD_GetProductString(handle, name, name.Length) != 0
-            ? Encoding.Unicode.GetString(name).Split('\0')[0] : "";
-        Name = product.Length > 0 ? product : "Fone com sensor de cabeça";
+        // Em Bluetooth o número de série é o endereço do fone. O XM5 não informa o nome por HID,
+        // então ele vem do pareamento.
+        Id = ReadString(Hid.HidD_GetSerialNumberString).ToUpperInvariant();
+        var product = ReadString(Hid.HidD_GetProductString);
+        Name = Headset.ConnectedAudio().Find(h => h.Id == Id)?.Name
+            ?? (product.Length > 0 ? product : "Fone com sensor de cabeça");
+    }
+
+    private string ReadString(Func<SafeFileHandle, byte[], int, byte> read)
+    {
+        var buffer = new byte[256];
+        return read(_handle, buffer, buffer.Length) != 0 ? Encoding.Unicode.GetString(buffer).Split('\0')[0] : "";
     }
 
     /// <summary>Abre todos os sensores de cabeça conectados. Quem chama deve descartá-los.</summary>
