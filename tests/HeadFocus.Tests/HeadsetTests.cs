@@ -6,6 +6,10 @@ public class HeadsetTests
     private static readonly Headset Sony = new("AABBCCDDEEFF", "WH-1000XM5"), Beats = new("112233445566", "Beats");
 
     [Fact]
+    public void About_cover_is_embedded() =>
+        Assert.Contains(AboutForm.CoverResource, typeof(AboutForm).Assembly.GetManifestResourceNames());
+
+    [Fact]
     public void Headset_with_sensor_is_listed_once_and_first() =>
         Assert.Equal([(Sony, true), (Beats, false)], Headset.Merge([Sony], [Beats, Sony]));
 

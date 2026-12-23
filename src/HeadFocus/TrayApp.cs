@@ -30,7 +30,6 @@ internal sealed class TrayApp : ApplicationContext
     private ZoneTracker? _zones;
     private FocusRules _rules = new();
     private CalibrationForm? _form;
-    private HelpForm? _help;
     private string _headset = "";
     private HeadSample? _last;
     private Quaternion? _center;
@@ -46,7 +45,8 @@ internal sealed class TrayApp : ApplicationContext
         menu.Items.AddRange([_statusItem, new ToolStripSeparator(),
             new ToolStripMenuItem("Recentralizar", null, (_, _) => Recenter()) { ShortcutKeyDisplayString = RecenterKeys },
             _pauseItem, new ToolStripMenuItem("Calibrar...", null, (_, _) => Calibrate()), _devicesItem, _repairItem,
-            new ToolStripSeparator(), new ToolStripMenuItem("Ajuda", null, (_, _) => ShowHelp()), new ToolStripMenuItem("Sair", null, async (_, _) => await QuitAsync())]);
+            new ToolStripSeparator(), new ToolStripMenuItem("Ajuda", null, (_, _) => Open<HelpForm>()),
+            new ToolStripMenuItem("Sobre o HeadFocus", null, (_, _) => Open<AboutForm>()), new ToolStripMenuItem("Sair", null, async (_, _) => await QuitAsync())]);
         menu.Opening += async (_, _) => ShowDevices(await Task.Run(Headset.Connected));
         ShowDevices([]);
         _tray.ContextMenuStrip = menu;
@@ -129,15 +129,11 @@ internal sealed class TrayApp : ApplicationContext
         Refresh();
     }
 
-    private void ShowHelp()
+    private static void Open<T>() where T : InfoForm, new()
     {
-        if (_help is null)
-        {
-            _help = new HelpForm();
-            _help.FormClosed += (_, _) => _help = null;
-            _help.Show();
-        }
-        _help.Activate();
+        var window = Application.OpenForms.OfType<T>().FirstOrDefault() ?? new T();
+        window.Show();
+        window.Activate();
     }
 
     private void OnSample(HeadSample sample, string headset)
@@ -254,7 +250,7 @@ internal sealed class TrayApp : ApplicationContext
         _stop.Cancel();
         await _reading; // espera o sensor do fone ser desligado
         _form?.Close();
-        _help?.Close();
+        foreach (var window in Application.OpenForms.OfType<InfoForm>().ToList()) window.Close();
         _hotKeys.DestroyHandle();
         _tray.Dispose();
         ExitThread();
@@ -269,7 +265,7 @@ internal sealed class TrayApp : ApplicationContext
             { _paused: true } => ("Pausado", Color.Gray),
             { _calibration: null } => ("Falta calibrar", Color.Goldenrod),
             { _center: null } => ("Aguardando recentralizar", Color.Goldenrod),
-            _ => ($"Ativo com {_headset}", Color.SeaGreen),
+            _ => ($"Ativo com {_headset}", InfoForm.Brand),
         };
         _statusItem.Text = text.Replace("&", "&&");
         _tray.Text = $"HeadFocus: {text}";
@@ -281,14 +277,21 @@ internal sealed class TrayApp : ApplicationContext
 
     private void Notify(string message) => _tray.ShowBalloonTip(5000, "HeadFocus", message, ToolTipIcon.Info);
 
+    /// <summary>O desenho de assets/icon-small.svg com a cor do estado. A janela amarela só aparece quando o app está ativo.</summary>
     private static Icon Draw(Color color)
     {
         using var image = new Bitmap(32, 32);
         using var graphics = Graphics.FromImage(image);
         graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+        graphics.ScaleTransform(32 / 256f, 32 / 256f);
         using var fill = new SolidBrush(color);
-        graphics.FillEllipse(fill, 3, 3, 26, 26);
-        graphics.FillEllipse(Brushes.White, 12, 12, 8, 8);
+        using var band = new Pen(Color.White, 26);
+        graphics.FillRoundedRectangle(fill, new Rectangle(0, 0, 256, 256), new Size(104, 104));
+        graphics.DrawArc(band, 48, 44, 160, 160, 180, 180);
+        graphics.FillRoundedRectangle(Brushes.White, new Rectangle(22, 124, 52, 90), new Size(36, 36));
+        graphics.FillRoundedRectangle(Brushes.White, new Rectangle(182, 124, 52, 90), new Size(36, 36));
+        if (color == InfoForm.Brand) graphics.FillRectangle(Brushes.Gold, 92, 112, 72, 88);
         return Icon.FromHandle(image.GetHicon());
     }
 

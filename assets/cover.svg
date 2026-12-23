@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" font-family="Bahnschrift, 'Segoe UI', sans-serif">
+  <rect width="1280" height="640" fill="#DCEBEC"/>
+  <rect x="80" y="52" width="1120" height="316" rx="22" fill="#12333B"/>
+  <rect x="94" y="66" width="1092" height="288" rx="10" fill="#0E5A6B"/>
+  <path d="M640 520L846 322H1158Z" fill="#FFC83D" opacity=".38"/>
+  <!-- janelas sem foco -->
+  <g fill="#5E929D">
+    <rect x="122" y="112" width="300" height="196" rx="10"/><rect x="474" y="96" width="332" height="226" rx="10"/>
+  </g>
+  <g fill="#3F7A87">
+    <path d="M122 140v-18a10 10 0 0 1 10-10h280a10 10 0 0 1 10 10v18zM474 124v-18a10 10 0 0 1 10-10h312a10 10 0 0 1 10 10v18z"/>
+    <rect x="146" y="164" width="96" height="120" rx="4"/><rect x="262" y="164" width="136" height="12" rx="3"/><rect x="262" y="190" width="104" height="12" rx="3"/><rect x="262" y="216" width="124" height="12" rx="3"/>
+    <rect x="498" y="150" width="284" height="84" rx="4"/><rect x="498" y="252" width="210" height="12" rx="3"/><rect x="498" y="278" width="250" height="12" rx="3"/>
+  </g>
+  <!-- janela em foco -->
+  <rect x="846" y="96" width="312" height="226" rx="10" fill="#fff"/>
+  <path d="M846 126v-20a10 10 0 0 1 10-10h292a10 10 0 0 1 10 10v20z" fill="#FFC83D"/>
+  <g fill="#C5DADD"><rect x="872" y="152" width="190" height="14" rx="3"/><rect x="872" y="182" width="256" height="14" rx="3"/><rect x="872" y="212" width="226" height="14" rx="3"/><rect x="872" y="242" width="150" height="14" rx="3"/></g>
+  <rect x="872" y="270" width="3" height="26" fill="#12333B"/>
+  <!-- cabeça vista de cima, virada para a janela da direita -->
+  <path d="M470 640c0-62 72-94 170-94s170 32 170 94z" fill="#0E5A6B"/>
+  <g transform="rotate(47 640 520)">
+    <path d="M620 460l20-34 20 34z" fill="#E3AE8B" stroke="#E3AE8B" stroke-width="8" stroke-linejoin="round"/>
+    <ellipse cx="640" cy="520" rx="58" ry="72" fill="#12333B"/>
+    <path d="M574 524q66-22 132 0" fill="none" stroke="#fff" stroke-width="16"/>
+    <rect x="560" y="490" width="26" height="66" rx="12" fill="#fff"/><rect x="694" y="490" width="26" height="66" rx="12" fill="#fff"/>
+  </g>
+  <text x="78" y="488" font-size="76" font-weight="700" fill="#12333B" letter-spacing="-1">HeadFocus</text>
+  <text x="80" y="534" font-size="27" fill="#0E5A6B">Vire a cabeça.</text>
+  <text x="80" y="570" font-size="27" fill="#0E5A6B">A janela ganha o foco.</text>
+</svg>

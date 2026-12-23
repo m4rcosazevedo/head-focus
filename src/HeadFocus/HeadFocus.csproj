@@ -7,13 +7,15 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>HeadFocus.ico</ApplicationIcon>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Authors>Marcos Azevedo</Authors>
+    <Copyright>© 2026 Marcos Azevedo</Copyright>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="../../assets/cover.png" LogicalName="cover.png" />
     <InternalsVisibleTo Include="HeadFocus.Tests" />
   </ItemGroup>
 

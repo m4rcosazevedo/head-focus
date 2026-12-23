@@ -49,7 +49,7 @@ static int Help()
           watch           mostra os ângulos ao vivo (C = recentralizar, Ctrl+C = sair)
           repair "NOME"   recria o sensor do fone no Windows (exige administrador)
 
-        Criado por {HelpForm.Author}: {HelpForm.GitHub}
+        Criado por {AboutForm.Author}: {AboutForm.GitHub}
         """);
     return 1;
 }

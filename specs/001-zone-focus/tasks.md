@@ -12,3 +12,4 @@
 - [x] T010 Seleção de dispositivo (FR-012), com testes
 - [x] T011 Ajuda e créditos (FR-013)
 - [x] T012 Instalador (FR-014), testado sem administrador
+- [x] T013 Identidade visual, tela Sobre (FR-013) e README como documentação

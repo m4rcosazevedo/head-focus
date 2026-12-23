@@ -99,7 +99,7 @@ O app fica na bandeja, mostra o estado e se recupera quando o fone desconecta.
 - **FR-010**: O app DEVE aceitar novos modelos de fone sem mudança nas regras de foco.
 - **FR-011**: O app NÃO DEVE gravar nem enviar títulos de janelas, teclas ou movimentos da cabeça. Para FR-006 basta saber quando houve digitação, nunca o quê.
 - **FR-012**: O app DEVE permitir escolher qual fone usar e lembrar a escolha; no automático, usa o primeiro com sensor.
-- **FR-013**: O app DEVE ter uma ajuda com o uso, os atalhos e os créditos.
+- **FR-013**: O app DEVE ter uma ajuda com o uso, os atalhos e as cores do ícone, e uma tela Sobre com versão, autoria e créditos.
 - **FR-014**: O app DEVE ter um instalador que não exija o .NET já instalado e que remova o app por completo, exceto a escolha do fone.
 
 ### Entidades
