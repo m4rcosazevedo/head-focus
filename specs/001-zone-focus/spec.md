@@ -4,7 +4,7 @@
 
 **Criada em**: 2026-12-23
 
-**Status**: Rascunho, aguardando a confirmação da regra de escolha da janela (FR-004)
+**Status**: Aprovada em 2026-12-23
 
 **Pedido**: usar os sensores do fone para dar foco às janelas do sistema de acordo com a posição da cabeça. Genérico para vários fones, começando pelo Sony WH-1000XM5.
 
@@ -90,7 +90,7 @@ O app fica na bandeja, mostra o estado e se recupera quando o fone desconecta.
 - **FR-001**: O app DEVE dividir a tela em três zonas horizontais iguais: esquerda, centro e direita.
 - **FR-002**: O app DEVE associar as zonas aos ângulos medidos na calibração e salvá-los.
 - **FR-003**: O app DEVE trocar o foco só depois que a cabeça permanecer na nova zona por um tempo mínimo (300 ms por padrão), com folga nas fronteiras para não oscilar.
-- **FR-004**: Cada janela visível DEVE pertencer à zona em que está o seu centro; entre várias, o app DEVE focar a usada por último e trazê-la para a frente.
+- **FR-004**: Cada janela visível DEVE pertencer à zona em que está o centro da sua parte visível na tela; entre várias, o app DEVE focar a usada por último e trazê-la para a frente.
 - **FR-005**: O app DEVE agir só quando a cabeça muda de zona, nunca repetidamente na mesma.
 - **FR-006**: O app NÃO DEVE trocar o foco durante a digitação (até 1 s após a última tecla), com botão do mouse pressionado ou com um programa em tela cheia. Passado o impedimento, vale a zona atual.
 - **FR-007**: O app DEVE ter atalhos globais para recentralizar e para pausar ou retomar.
@@ -101,7 +101,7 @@ O app fica na bandeja, mostra o estado e se recupera quando o fone desconecta.
 
 ### Entidades
 
-- **Calibração**: ângulos de esquerda, centro e direita, e o fone usado.
+- **Calibração**: ângulos de esquerda e direita em relação ao centro. Dependem da pessoa e da tela, não do fone.
 - **Zona**: faixa horizontal da tela e faixa de ângulos correspondente.
 - **Janela candidata**: posição, zona e ordem de uso.
 

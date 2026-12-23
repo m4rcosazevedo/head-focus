@@ -1,8 +1,23 @@
 # head-focus
 
-Usa o sensor de movimento do fone para saber para onde a cabeça aponta e, em uma próxima etapa, dar foco às janelas do Windows.
+Dá foco às janelas do Windows conforme a posição da cabeça, medida pelo sensor de movimento do fone.
 
-Hoje o projeto lê e mostra os ângulos da cabeça. O foco de janelas ainda não existe.
+A tela é dividida em esquerda, centro e direita. Ao virar a cabeça para um lado e ficar ali por 0,3 s, a janela usada por último naquela zona recebe o foco. O foco não muda enquanto você digita (até 1 s depois da última tecla), segura um botão do mouse ou usa um programa em tela cheia.
+
+## Uso
+
+Abra `HeadFocus.exe` sem argumentos. Ele fica na bandeja do Windows e, na primeira vez, pede para calibrar.
+
+| Atalho | Ação |
+|---|---|
+| Ctrl+Alt+Home | recentralizar: olhe para o centro da tela antes de apertar |
+| Ctrl+Alt+End | pausar ou retomar |
+
+O fone não sabe onde fica a tela. Por isso o app pede para recentralizar sempre que ele reconecta, e você pode repetir quando o centro se deslocar. O sensor mede a cabeça, não os olhos.
+
+Só o monitor principal é usado. Janelas de programas abertos como administrador podem recusar a troca.
+
+O app grava apenas os dois ângulos da calibração, em `%AppData%\HeadFocus\calibration.json`. Não lê teclas nem títulos de janelas e não usa a rede.
 
 ## Fones
 
@@ -22,9 +37,10 @@ DOTNET=/mnt/c/dev/tools/dotnet-sdk-10.0.405/dotnet.exe
 $DOTNET test tests/HeadFocus.Tests
 $DOTNET run --project src/HeadFocus -- list
 $DOTNET run --project src/HeadFocus -- watch
+$DOTNET publish src/HeadFocus -c Release -o 'C:\dev\head-focus'
 ```
 
-Se o fone está conectado mas `list` não acha o sensor, rode em um terminal do Windows como administrador:
+Se o fone está conectado mas `list` não acha o sensor, use Reparar no menu da bandeja ou rode em um terminal do Windows como administrador:
 
 ```
 HeadFocus.exe repair "WH-1000XM5"

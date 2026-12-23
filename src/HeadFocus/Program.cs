@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using System.Text;
 using HeadFocus;
 
@@ -7,17 +8,43 @@ Console.OutputEncoding = Encoding.UTF8;
 
 return args switch
 {
+    [] => RunTray(),
     ["list"] => List(),
     ["watch"] => await WatchAsync(),
     ["repair", var name] => Repair(name),
     _ => Help(),
 };
 
+static int RunTray()
+{
+    using var single = new Mutex(true, @"Local\HeadFocus", out var first);
+    if (!first)
+    {
+        Console.WriteLine("O HeadFocus já está aberto, na bandeja do Windows.");
+        return 3;
+    }
+    // Aberto com dois cliques, o console é só dele: dispensa a janela preta.
+    if (Native.GetConsoleProcessList(new uint[2], 2) == 1) Native.FreeConsole();
+    // O WinForms exige uma thread STA, e a principal não é por causa do await acima.
+    var ui = new Thread(() =>
+    {
+        Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+        Application.EnableVisualStyles();
+        SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
+        Application.Run(new TrayApp());
+    });
+    ui.SetApartmentState(ApartmentState.STA);
+    ui.Start();
+    ui.Join();
+    return 0;
+}
+
 static int Help()
 {
     Console.WriteLine("""
-        HeadFocus: teste do sensor de cabeça
+        HeadFocus: foco de janelas pela posição da cabeça
 
+          (sem nada)      abre na bandeja do Windows
           list            mostra os fones com sensor e o que cada um oferece
           watch           mostra os ângulos ao vivo (C = recentralizar, Ctrl+C = sair)
           repair "NOME"   recria o sensor do fone no Windows (exige administrador)
@@ -136,4 +163,10 @@ static bool SensorReady()
     trackers.ForEach(t => t.Dispose());
     if (trackers.Count > 0) Console.WriteLine("Sensor encontrado. Rode: HeadFocus watch");
     return trackers.Count > 0;
+}
+
+internal static class Native
+{
+    [DllImport("kernel32.dll")] public static extern uint GetConsoleProcessList(uint[] processes, uint count);
+    [DllImport("kernel32.dll")] public static extern bool FreeConsole();
 }

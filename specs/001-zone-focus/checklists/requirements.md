@@ -6,5 +6,5 @@
 - [x] Seções obrigatórias preenchidas
 - [x] Requisitos testáveis e critérios mensuráveis
 - [x] Casos de borda, escopo e premissas identificados
-- [ ] Regra de escolha da janela (FR-004) confirmada pelo usuário
+- [x] Regra de escolha da janela (FR-004) confirmada pelo usuário
 - [ ] Comportamento do sensor na reconexão (FR-009) medido
