@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using System.Text.Json;
 
 namespace HeadFocus;
 
@@ -10,8 +9,6 @@ namespace HeadFocus;
 internal sealed class TrayApp : ApplicationContext
 {
     private const string RecenterKeys = "Ctrl+Alt+Home", PauseKeys = "Ctrl+Alt+End";
-    private static readonly string SettingsFile = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HeadFocus", "calibration.json");
 
     private readonly SynchronizationContext _ui;
     private readonly CancellationTokenSource _stop = new();
@@ -23,7 +20,7 @@ internal sealed class TrayApp : ApplicationContext
     private readonly HotKeys _hotKeys;
     private readonly Task _reading;
 
-    private Calibration? _calibration = LoadCalibration();
+    private Calibration? _calibration; // refeita a cada início, nunca salva
     private ZoneTracker? _zones;
     private FocusRules _rules = new();
     private CalibrationForm? _form;
@@ -173,30 +170,8 @@ internal sealed class TrayApp : ApplicationContext
             if (form.Result is null) return;
             _calibration = form.Result;
             CenterOn(form.Center);
-            try
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile)!);
-                File.WriteAllText(SettingsFile, JsonSerializer.Serialize(_calibration));
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                Notify($"A calibração vale agora, mas não pôde ser salva: {e.Message}");
-            }
         };
         _form.Show();
-    }
-
-    private static Calibration? LoadCalibration()
-    {
-        try
-        {
-            var saved = JsonSerializer.Deserialize<Calibration>(File.ReadAllText(SettingsFile));
-            return saved?.IsValid() == true ? saved : null;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
-        {
-            return null; // primeira vez ou arquivo estragado: calibra de novo
-        }
     }
 
     private async Task RepairAsync()

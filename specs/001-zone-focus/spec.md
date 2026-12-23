@@ -34,11 +34,11 @@ A pessoa olha para o centro, a esquerda e a direita da tela, e o app aprende os 
 
 **Por que esta prioridade**: o giro necessário depende da distância até a tela e de quanto a pessoa move só os olhos. Sem isso, as zonas não coincidem com o olhar.
 
-**Teste independente**: calibrar, fechar, abrir de novo e conferir que as zonas foram mantidas.
+**Teste independente**: calibrar, fechar, abrir de novo e conferir que o app pede a calibração outra vez.
 
 **Cenários de aceite**:
 
-1. **Dado** o fone conectado, **quando** a pessoa confirma as três posições, **então** as zonas passam a valer e ficam salvas.
+1. **Dado** o fone conectado, **quando** a pessoa confirma as três posições, **então** as zonas passam a valer até o app ser fechado.
 2. **Dadas** posições próximas demais ou na ordem errada, **quando** a calibração termina, **então** o app explica o problema e mantém a anterior.
 3. **Dado** que o centro se deslocou com o tempo, **quando** a pessoa usa o atalho de recentralizar, **então** a posição atual vira o novo centro.
 
@@ -88,7 +88,7 @@ O app fica na bandeja, mostra o estado e se recupera quando o fone desconecta.
 ### Funcionais
 
 - **FR-001**: O app DEVE dividir a tela em três zonas horizontais iguais: esquerda, centro e direita.
-- **FR-002**: O app DEVE associar as zonas aos ângulos medidos na calibração e salvá-los.
+- **FR-002**: O app DEVE associar as zonas aos ângulos medidos na calibração, que DEVE ser refeita a cada início do app. Sem ela, o foco não muda.
 - **FR-003**: O app DEVE trocar o foco só depois que a cabeça permanecer na nova zona por um tempo mínimo (300 ms por padrão), com folga nas fronteiras para não oscilar.
 - **FR-004**: Cada janela visível DEVE pertencer à zona em que está o centro da sua parte visível na tela; entre várias, o app DEVE focar a usada por último e trazê-la para a frente.
 - **FR-005**: O app DEVE agir só quando a cabeça muda de zona, nunca repetidamente na mesma.

@@ -19,9 +19,9 @@ C#/.NET 10, WinForms (já vem no .NET) para a bandeja e a calibração, sem depe
 - **Digitação:** `GetLastInputInfo` diz *quando* houve entrada, nunca qual tecla. Entrada sem movimento do cursor conta como digitação ou clique. Evita um gancho de teclado.
 - **Ativação:** o Windows só deixa trocar o foco quem gerou a última entrada. O app envia um evento de mouse vazio (sem movimento) antes de `SetForegroundWindow`.
 - **Usada por último:** o app acompanha a janela em foco; as que ele ainda não viu em foco seguem a ordem de empilhamento.
-- **Centro:** a referência do fone é arbitrária, então cada conexão pede para recentralizar. Os ângulos da calibração são mantidos.
+- **Centro:** a referência do fone é arbitrária, então cada conexão pede para recentralizar. Os ângulos da calibração valem até o app ser fechado; cada início pede uma nova.
 - **Reparo:** o app se abre como administrador só para o `repair`, depois de o usuário pedir no menu.
 
 ## Constituição
 
-Sem violações: regras de foco não conhecem o fone, lógica pura testada, uso normal sem administrador, nada gravado além dos dois ângulos.
+Sem violações: regras de foco não conhecem o fone, lógica pura testada, uso normal sem administrador, nada gravado em disco.

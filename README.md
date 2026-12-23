@@ -6,7 +6,7 @@ A tela é dividida em esquerda, centro e direita. Ao virar a cabeça para um lad
 
 ## Uso
 
-Abra `HeadFocus.exe` sem argumentos. Ele fica na bandeja do Windows e, na primeira vez, pede para calibrar.
+Abra `HeadFocus.exe` sem argumentos. Ele fica na bandeja do Windows e, a cada início, abre a calibração assim que o fone envia leituras. Sem calibrar, o foco não muda; se você cancelar, use Calibrar no menu ou Ctrl+Alt+Home.
 
 | Atalho | Ação |
 |---|---|
@@ -17,7 +17,7 @@ O fone não sabe onde fica a tela. Por isso o app pede para recentralizar sempre
 
 Só o monitor principal é usado. Janelas de programas abertos como administrador podem recusar a troca.
 
-O app grava apenas os dois ângulos da calibração, em `%AppData%\HeadFocus\calibration.json`. Não lê teclas nem títulos de janelas e não usa a rede.
+O app não grava nada em disco. Também não lê teclas nem títulos de janelas e não usa a rede.
 
 ## Fones
 
